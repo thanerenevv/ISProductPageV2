@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Air One — Smart Fan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #F7F6F3;
+      --ink:       #111110;
+      --ink-soft:  #6B6B69;
+      --rule:      #E2E1DC;
+      --dark-bg:   #0E0E0D;
+      --dark-rule: #1E1E1C;
+      --dark-text: #F0EFE9;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      text-wrap: pretty;
+    }
+
+    /* ── Nav ─────────────────────────────────────── */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 56px;
+      background: rgba(247,246,243,0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-badge {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .nav-left { display: flex; align-items: baseline; gap: 14px; }
+
+    .btn {
+      display: inline-block;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 12px 24px;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.18s;
+    }
+    .btn:hover { opacity: 0.72; }
+    .btn-dark  { background: var(--ink);  color: var(--bg); }
+    .btn-light { background: var(--dark-text); color: var(--ink); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 11px 20px;
+    }
+    .btn-ghost:hover { background: var(--rule); opacity: 1; }
+
+    /* ── Hero ────────────────────────────────────── */
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 48px;
+      padding: 128px 56px 80px;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 28px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(64px, 7vw, 108px);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: -0.035em;
+      margin-bottom: 28px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .hero-body {
+      font-size: 17px;
+      font-weight: 300;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      max-width: 400px;
+      margin-bottom: 48px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .hero-price {
+      font-size: 15px;
+      color: var(--ink-soft);
+      font-weight: 300;
+    }
+
+    .hero-price strong {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* Product visual */
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .product-frame {
+      width: min(480px, 100%);
+      aspect-ratio: 1;
+      background: #ECEAE4;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .product-frame svg.stripe-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .product-frame-label {
+      position: relative;
+      z-index: 1;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #B0AEA8;
+    }
+
+    /* Fan ring decoration */
+    .fan-ring {
+      position: absolute;
+      inset: -40px;
+      border: 1px dashed #C9C7C1;
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .fan-ring-2 {
+      inset: -100px;
+      border-color: #DDDBD5;
+    }
+
+    /* ── Specs strip ──────────────────────────────── */
+    .specs-strip {
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 0 56px;
+    }
+
+    .specs-inner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .spec {
+      padding: 44px 32px 44px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .spec:first-child { padding-left: 0; }
+    .spec:last-child  { border-right: none; }
+    .spec + .spec     { padding-left: 32px; }
+
+    .spec-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 32px;
+      font-weight: 300;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .spec-key {
+      font-size: 12px;
+      color: var(--ink-soft);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Features ─────────────────────────────────── */
+    .features {
+      background: var(--dark-bg);
+      padding: 96px 56px;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 64px;
+    }
+
+    .features .section-eyebrow { color: #444; }
+    .features .section-title   { color: var(--dark-text); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+
+    .feat {
+      background: #191918;
+      padding: 40px 32px 44px;
+    }
+
+    .feat-icon {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 28px;
+    }
+
+    .feat-name {
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--dark-text);
+      margin-bottom: 12px;
+    }
+
+    .feat-desc {
+      font-size: 14px;
+      font-weight: 300;
+      color: #666;
+      line-height: 1.65;
+    }
+
+    /* ── How it works ─────────────────────────────── */
+    .how {
+      padding: 96px 56px;
+    }
+
+    .how .section-eyebrow { color: var(--ink-soft); }
+
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    .how-step {
+      padding: 48px 40px 48px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .how-step:last-child { border-right: none; padding-right: 0; }
+    .how-step + .how-step { padding-left: 40px; }
+
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 80px;
+      font-weight: 400;
+      color: var(--rule);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+
+    .step-title {
+      font-size: 19px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .step-body {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      line-height: 1.7;
+    }
+
+    /* ── CTA / Waitlist ───────────────────────────── */
+    .waitlist {
+      background: var(--ink);
+      padding: 112px 56px;
+      text-align: center;
+    }
+
+    .waitlist .section-eyebrow { color: #3A3A38; }
+    .waitlist .section-title   { color: var(--dark-text); margin-bottom: 12px; }
+
+    .waitlist-price {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(36px, 5vw, 68px);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      color: var(--dark-text);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .waitlist-price em {
+      font-style: normal;
+      color: #F0EFE9;
+    }
+
+    .waitlist-price .highlight {
+      display: inline-block;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 2px 14px;
+      font-weight: 400;
+      font-size: 0.9em;
+    }
+
+    .waitlist-sub {
+      font-size: 15px;
+      font-weight: 300;
+      color: #555;
+      margin-bottom: 52px;
+    }
+
+    .waitlist-form {
+      display: flex;
+      gap: 0;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .waitlist-form input[type="email"] {
+      flex: 1;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      background: #1A1A19;
+      border: 1px solid #2A2A28;
+      border-right: none;
+      color: var(--dark-text);
+      outline: none;
+      min-width: 0;
+      transition: border-color 0.2s;
+    }
+
+    .waitlist-form input[type="email"]:focus { border-color: #444; }
+    .waitlist-form input[type="email"]::placeholder { color: #3A3A38; }
+
+    .waitlist-form button { border: none; }
+
+    #success-msg {
+      display: none;
+      margin-top: 28px;
+      font-size: 14px;
+      color: #555;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Footer ───────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      border-top: 1px solid #1C1C1A;
+      padding: 28px 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      color: #444;
+    }
+
+    .footer-meta {
+      font-size: 12px;
+      color: #333;
+      letter-spacing: 0.04em;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: #333;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: #666; }
+
+    /* ── Responsive ───────────────────────────────── */
+    @media (max-width: 1000px) {
+      nav { padding: 18px 28px; }
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 110px 28px 64px;
+        gap: 56px;
+        text-align: center;
+      }
+      .hero-body { max-width: 100%; margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .hero-visual { order: -1; }
+      .product-frame { max-width: 300px; }
+      .specs-strip { padding: 0 28px; }
+      .specs-inner { grid-template-columns: 1fr 1fr; }
+      .spec { padding: 36px 24px 36px 0; }
+      .spec + .spec { padding-left: 24px; }
+      .spec:nth-child(2) { border-right: none; }
+      .spec:nth-child(3) { border-right: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+      .spec:nth-child(4) { border-top: 1px solid var(--rule); border-right: none; }
+      .features { padding: 72px 28px; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .how { padding: 72px 28px; }
+      .how-steps { grid-template-columns: 1fr; gap: 0; }
+      .how-step { border-right: none; border-bottom: 1px solid var(--rule); padding: 40px 0; }
+      .how-step + .how-step { padding-left: 0; }
+      .how-step:last-child { border-bottom: none; }
+      .waitlist { padding: 80px 28px; }
+      .waitlist-form { max-width: 100%; }
+      footer { padding: 24px 28px; flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+
+    @media (max-width: 560px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .nav-badge { display: none; }
+      .hero-actions { flex-direction: column; gap: 16px; }
+    }
+
+    /* ── Animations ─────────────────────────────────────── */
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes spinCW  { to { transform: rotate(360deg);  } }
+    @keyframes spinCCW { to { transform: rotate(-360deg); } }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px);  }
+      50%      { transform: translateY(-16px); }
+    }
+
+    /* Hero load animations — staggered */
+    .hero-eyebrow { animation: fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+    .hero-title   { animation: fadeUp 1.0s cubic-bezier(0.22,1,0.36,1) 0.20s both; }
+    .hero-body    { animation: fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.34s both; }
+    .hero-actions { animation: fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.46s both; }
+    .hero-visual  { animation: fadeIn 1.2s ease 0.18s both; }
+
+    /* Persistent ambient animations */
+    .product-frame { animation: floatY 7s ease-in-out infinite; }
+    .fan-ring      { animation: spinCW  48s linear infinite; }
+    .fan-ring-2    { animation: spinCCW 72s linear infinite; }
+
+    /* Scroll reveal base state */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1),
+                  transform 0.75s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    /* Stagger delays */
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.18s; }
+    .d3 { transition-delay: 0.28s; }
+    .d4 { transition-delay: 0.38s; }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-eyebrow, .hero-title, .hero-body,
+      .hero-actions, .hero-visual { animation: none; opacity: 1; transform: none; }
+      .product-frame, .fan-ring, .fan-ring-2 { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body style="background-color: rgb(227, 225, 219)">
+
+<!-- Nav -->
+<nav>
+  <div class="nav-left">
+    <a href="google.com" class="nav-logo">Air One</a>
+
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <a href="#" class="btn btn-ghost">Docs</a>
+    <a href="#waitlist" class="btn btn-dark">Join the Waitlist</a>
+  </div>
+</nav>
+
+
+<!-- ── Hero ─────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Smart Fan · ESP32-C3</p>
+    <h1 class="hero-title">Air<br><em>One.</em></h1>
+    <p class="hero-body">Intelligent airflow for the connected home. WiFi-enabled, app-controlled, and open to tinkerers at heart.</p>
+    <div class="hero-actions">
+      <a href="#waitlist" class="btn btn-dark">Join the Waitlist</a>
+      <span class="hero-price">Starting at <strong>฿850</strong></span>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="fan-ring fan-ring-2"></div>
+    <div class="fan-ring"></div>
+    <div class="product-frame">
+      <svg class="stripe-bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="hatch" patternUnits="userSpaceOnUse" width="18" height="18" patternTransform="rotate(45)">
+            <rect width="9" height="18" fill="#E2DFDA"></rect>
+            <rect x="9" width="9" height="18" fill="#ECEAE4"></rect>
+          </pattern>
+        </defs>
+        <rect width="480" height="480" fill="url(#hatch)"></rect>
+      </svg>
+      <span class="product-frame-label">product photo</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── Specs strip ───────────────────────────────────── -->
+<div class="specs-strip">
+  <div class="specs-inner">
+    <div class="spec reveal d1">
+      <div class="spec-val">3.7V</div>
+      <div class="spec-key">Brushed Motor</div>
+    </div>
+    <div class="spec reveal d2">
+      <div class="spec-val">C3</div>
+      <div class="spec-key">ESP32-C3 MCU</div>
+    </div>
+    <div class="spec reveal d3">
+      <div class="spec-val">2.4G</div>
+      <div class="spec-key">WiFi 802.11n</div>
+    </div>
+    <div class="spec reveal d4">
+      <div class="spec-val">iOS</div>
+      <div class="spec-key">Native App Control</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── Features ─────────────────────────────────────── -->
+<section class="features">
+  <p class="section-eyebrow reveal">What it does</p>
+  <h2 class="section-title reveal d1">Built for the<br>connected home.</h2>
+  <div class="features-grid">
+
+    <div class="feat reveal d1">
+      <!-- WiFi icon -->
+      <svg class="feat-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="28" r="2.5" fill="#F0EFE9"></circle>
+        <path d="M7 17.5 C10.5 12 25.5 12 29 17.5" stroke="#F0EFE9" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M12 22 C14 19.5 22 19.5 24 22" stroke="#F0EFE9" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+      </svg>
+      <h3 class="feat-name">WiFi Control</h3>
+      <p class="feat-desc">Connects to your home network out of the box — no hub, no bridge, no fuss.</p>
+    </div>
+
+    <div class="feat reveal d2">
+      <!-- Phone icon -->
+      <svg class="feat-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="11" y="4" width="14" height="28" rx="3" stroke="#F0EFE9" stroke-width="1.8"></rect>
+        <circle cx="18" cy="28" r="1.5" fill="#F0EFE9"></circle>
+        <line x1="15" y1="8" x2="21" y2="8" stroke="#F0EFE9" stroke-width="1.5" stroke-linecap="round"></line>
+      </svg>
+      <h3 class="feat-name">iOS App</h3>
+      <p class="feat-desc">Speed, schedules, and automations — from a clean, minimal iPhone interface.</p>
+    </div>
+
+    <div class="feat reveal d3">
+      <!-- Motor icon: two circles -->
+      <svg class="feat-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="12" stroke="#F0EFE9" stroke-width="1.8"></circle>
+        <circle cx="18" cy="18" r="4" stroke="#F0EFE9" stroke-width="1.8"></circle>
+        <line x1="18" y1="6" x2="18" y2="10" stroke="#F0EFE9" stroke-width="1.5" stroke-linecap="round"></line>
+        <line x1="18" y1="26" x2="18" y2="30" stroke="#F0EFE9" stroke-width="1.5" stroke-linecap="round"></line>
+        <line x1="6" y1="18" x2="10" y2="18" stroke="#F0EFE9" stroke-width="1.5" stroke-linecap="round"></line>
+        <line x1="26" y1="18" x2="30" y2="18" stroke="#F0EFE9" stroke-width="1.5" stroke-linecap="round"></line>
+      </svg>
+      <h3 class="feat-name">Brushed Motor</h3>
+      <p class="feat-desc">Quiet 3.7V brushed motor tuned for consistent, efficient airflow without the noise.</p>
+    </div>
+
+    <div class="feat reveal d4">
+      <!-- Battery icon -->
+      <svg class="feat-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="10" width="26" height="16" rx="2" stroke="#F0EFE9" stroke-width="1.8"></rect>
+        <path d="M30 15 L33 15 L33 21 L30 21" stroke="#F0EFE9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        <line x1="10" y1="18" x2="16" y2="18" stroke="#F0EFE9" stroke-width="1.8" stroke-linecap="round"></line>
+        <line x1="13" y1="15" x2="13" y2="21" stroke="#F0EFE9" stroke-width="1.8" stroke-linecap="round"></line>
+      </svg>
+      <h3 class="feat-name">1500mAh 18650</h3>
+      <p class="feat-desc">Built-in 18650 lithium cell with 1500mAh capacity — hours of cordless airflow on a single charge.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ── How it works ──────────────────────────────────── -->
+<section class="how">
+  <p class="section-eyebrow reveal">Getting started</p>
+  <h2 class="section-title reveal d1">Up and running<br>in minutes.</h2>
+
+  <div class="how-steps">
+    <div class="how-step reveal d1">
+      <div class="step-num">01</div>
+      <h3 class="step-title">Plug it in</h3>
+      <p class="step-body">Power on Air One and hold the button to enter pairing mode. No extra hardware needed — just the fan and your phone.</p>
+    </div>
+    <div class="how-step reveal d2">
+      <div class="step-num">02</div>
+      <h3 class="step-title">Connect to WiFi</h3>
+      <p class="step-body">Open the iOS app, enter your network credentials once, and Air One joins your home network automatically.</p>
+    </div>
+    <div class="how-step reveal d3">
+      <div class="step-num">03</div>
+      <h3 class="step-title">Take control</h3>
+      <p class="step-body">Adjust speed, set schedules, and trigger automations — from the same room or the other side of the world.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── Waitlist CTA ──────────────────────────────────── -->
+<section class="waitlist" id="waitlist">
+  <p class="section-eyebrow reveal">Reserve yours</p>
+  <div class="waitlist-price reveal d1">Waitlist now,<br>get <span class="highlight">฿100 off</span></div>
+  <p class="waitlist-sub reveal d2">Be first in line when Air One ships.</p>
+  <form class="waitlist-form reveal d3" onsubmit="handleWaitlist(event)">
+    <input type="email" placeholder="your@email.com" required>
+    <button type="submit" class="btn btn-light">Join Waitlist</button>
+  </form>
+  <p id="success-msg">You're on the list — we'll be in touch soon.</p>
+</section>
+
+
+<!-- ── Footer ────────────────────────────────────────── -->
+<footer>
+  <span class="footer-logo">Air One</span>
+  <span class="footer-meta">ESP32-C3 Smart Fan · Open Source · Made with care</span>
+  <div class="footer-links">
+    <a href="#">GitHub</a>
+    <a href="#">Docs</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+
+<script>
+  function handleWaitlist(e) {
+    e.preventDefault();
+    const form = e.target;
+    form.style.display = 'none';
+    const msg = document.getElementById('success-msg');
+    msg.style.display = 'block';
+  }
+
+  // Scroll-triggered reveal
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+</script>
+
+</body>
+</html>
